@@ -35,27 +35,9 @@ function cleanForFirestore(obj) {
 function sanitizeXML(xmlString) {
   if (!xmlString) return xmlString;
   
-  // Fix common XML entity issues
-  // First, protect already-escaped entities
-  let sanitized = xmlString
-    .replace(/&amp;/g, '__AMP__')
-    .replace(/&lt;/g, '__LT__')
-    .replace(/&gt;/g, '__GT__')
-    .replace(/&quot;/g, '__QUOT__')
-    .replace(/&apos;/g, '__APOS__');
-  
-  // Now escape any remaining unescaped ampersands
-  sanitized = sanitized.replace(/&/g, '&amp;');
-  
-  // Restore the already-escaped entities
-  sanitized = sanitized
-    .replace(/__AMP__/g, '&amp;')
-    .replace(/__LT__/g, '&lt;')
-    .replace(/__GT__/g, '&gt;')
-    .replace(/__QUOT__/g, '&quot;')
-    .replace(/__APOS__/g, '&apos;');
-  
-  return sanitized;
+  // Leave XML entities and numeric character references for the parser.
+  // Only repair bare ampersands, without reserving any literal metadata strings.
+  return xmlString.replace(/&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);)/g, '&amp;');
 }
 
 /**
